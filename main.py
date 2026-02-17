@@ -29,23 +29,40 @@ def create_matrix_graph(matriz):
     ax.set_yticks(np.arange(-0.5, matriz.shape[0], 1), minor=True)
     ax.grid(which='minor', color='white', linewidth=2)
     ax.tick_params(which='minor', bottom=False, left=False)
-    ax.set_xticks([])
-    ax.set_yticks([])
     ax.set_title('Matriz Colorida', fontsize=16, fontweight='bold', pad=15)
     plt.tight_layout()
     plt.show()
 
 if __name__ == "__main__":
     import numpy as np
-    matrix_size = 10
+    matrix_size = 20
     matrix_sand = np.random.randint(0, 2, size=(matrix_size, matrix_size))
     zc = 2
     interactions = 1000
     for _ in range(interactions):
-        x_add, y_add = np.random.randint(0, matrix_size - 1), np.random.randint(0, matrix_size - 1)
+        x_add, y_add = np.random.randint(0, matrix_size), np.random.randint(0, matrix_size)
         matrix_sand[x_add, y_add] += 1
+
+        unstable_sand = np.argwhere(matrix_sand >= zc)
+        sand_distribution = zc
+        while len(unstable_sand) > 0:
+            xu, yu = unstable_sand[0]
+            neighbors = [[xu - 1, yu], [xu, yu - 1], [xu + 1, yu], [xu, yu + 1]]
+            sand_distribution = zc
+            matrix_sand[xu][yu] -= sand_distribution
+            for _ in range(2):
+                # Escolhe vizinho aleatório
+                neighbor = neighbors[np.random.randint(0, len(neighbors))]
+
+                # CORREÇÃO 1: Índices corretos (0 <= x < size)
+                nx, ny = neighbor
+                if 0 <= nx < matrix_size and 0 <= ny < matrix_size:
+                    matrix_sand[nx, ny] += 1
+
+                # Verifica se ainda há instáveis para o próximo loop
+            create_matrix_graph(matrix_sand)
+            unstable_sand = np.argwhere(matrix_sand >= zc)
+
         create_matrix_graph(matrix_sand)
-        while np.any(matrix_sand >= zc):
-                unstable_sands = np.argwhere(matrix_sand >= zc)
 
 
